@@ -98,7 +98,8 @@ if (seatGrid) {
       return;
     }
 
-    window.location.href = "contact.html";
+    // Go to Passenger Details page
+    window.location.href = "passenger.html";
   });
 }
 
@@ -124,12 +125,14 @@ if ($("receiptFrom")) {
 
   const passengerName = $("passengerName");
 
-  passengerName.value =
-    localStorage.getItem("passengerName") || "";
+  if (passengerName) {
+    passengerName.value =
+      localStorage.getItem("passengerName") || "";
 
-  passengerName.addEventListener("input", function () {
-    localStorage.setItem("passengerName", this.value);
-  });
+    passengerName.addEventListener("input", function () {
+      localStorage.setItem("passengerName", this.value);
+    });
+  }
 }
 
 // CONTACT PAGE: Demo contact form
