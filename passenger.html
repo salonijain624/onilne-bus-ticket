@@ -1,75 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Passenger Details | BusBooking</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passenger Details</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 16px;
+      color: #1f2937;
+    }
+    .container {
+      max-width: 680px;
+      margin: auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    h2 {
+      margin: 0 0 6px;
+      color: #0f3d7c;
+    }
+    .subtext {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #64748b;
+    }
+    .passenger-box {
+      border: 1px solid #dbe3ef;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fafcff;
+    }
+    .passenger-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .passenger-title {
+      font-weight: bold;
+      color: #0f3d7c;
+    }
+    .remove-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-add {
+      background: #e8f0fe;
+      color: #0f3d7c;
+      border: 1px solid #93c5fd;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-submit {
+      flex: 1;
+      background: #1565c0;
+      color: #ffffff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      min-width: 180px;
+    }
+  </style>
 </head>
-
 <body>
+  <div class="container">
+    <div class="card">
+      <h2>Passenger Details</h2>
+      <p class="subtext">Har passenger ki Name, Age, Gender aur Mobile Number details bharein.</p>
 
-<header>
-    <h1>BusBooking</h1>
-</header>
+      <form id="passengerForm">
+        <div id="passengersWrapper"></div>
 
-<main class="passenger-container">
+        <div class="actions">
+          <button type="button" class="btn-add" id="addPassengerBtn">+ Add Passenger</button>
+          <button type="submit" class="btn-submit">Save & Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    <h2>Passenger Details</h2>
-    <p>Enter your details to continue booking.</p>
+  <script>
+    const wrapper = document.getElementById("passengersWrapper");
+    const addPassengerBtn = document.getElementById("addPassengerBtn");
+    const passengerForm = document.getElementById("passengerForm");
 
-    <form id="passengerForm">
+    // Agar seat selection page se selectedSeats array save hua hai toh uske hisab se blocks banenge,
+    // warna default 1 passenger block banega.
+    const savedSeats = JSON.parse(localStorage.getItem("selectedSeats"));
+    let passengerCount = 0;
 
-        <label for="passengerName">Full Name</label>
-        <input type="text" id="passengerName"
-               placeholder="Enter full name" required>
+    function createPassengerCard(seatLabel = "") {
+      passengerCount++;
+      const index = passengerCount;
 
-        <label for="passengerAge">Age</label>
-        <input type="number" id="passengerAge"
-               min="1" max="120"
-               placeholder="Enter age" required>
+      const card = document.createElement("div");
+      card.className = "passenger-box";
+      card.dataset.id = index;
 
-        <label for="passengerGender">Gender</label>
-        <select id="passengerGender" required>
-            <option value="">Select Gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-        </select>
+      card.innerHTML = `
+        <div class="passenger-top">
+          <span class="passenger-title">
+            Passenger ${index}${seatLabel ? ` (Seat ${seatLabel})` : ""}
+          </span>
+          ${index > 1 ? `<button type="button" class="remove-btn" onclick="removePassenger(${index})">Remove</button>` : ""}
+        </div>
 
-        <label for="passengerMobile">Mobile Number</label>
-        <input type="tel" id="passengerMobile"
-               maxlength="10" pattern="[0-9]{10}"
-               placeholder="10-digit mobile number" required>
+        <div class="grid">
+          <div>
+            <label>Passenger Name</label>
+            <input type="text" class="p-name" placeholder="Full name likhein" required />
+          </div>
 
-        <button type="submit">Continue to Payment →</button>
+          <div>
+            <label>Age</label>
+            <input type="number" class="p-age" min="1" max="120" placeholder="Age likhein" required />
+          </div>
 
-    </form>
+          <div>
+            <label>Gender</label>
+            <select class="p-gender" required>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
 
-</main>
+          <div>
+            <label>Mobile Number</label>
+            <input type="tel" class="p-mobile" pattern="[0-9]{10}" placeholder="10-digit mobile number" required />
+          </div>
+        </div>
+      `;
 
-<script>
-document.getElementById("passengerForm").addEventListener("submit", function(e) {
-    e.preventDefault();
-
-    const passenger = {
-        name: document.getElementById("passengerName").value.trim(),
-        age: document.getElementById("passengerAge").value,
-        gender: document.getElementById("passengerGender").value,
-        mobile: document.getElementById("passengerMobile").value.trim()
-    };
-
-    if (!/^[0-9]{10}$/.test(passenger.mobile)) {
-        alert("Please enter a valid 10-digit mobile number.");
-        return;
+      wrapper.appendChild(card);
     }
 
-    localStorage.setItem("passengerDetails", JSON.stringify(passenger));
-    localStorage.setItem("passengerName", passenger.name);
+    function removePassenger(id) {
+      const target = wrapper.querySelector(`.passenger-box[data-id="${id}"]`);
+      if (target) {
+        target.remove();
+        refreshNumbers();
+      }
+    }
 
-    window.location.href = "payment.html";
-});
-</script>
+    function refreshNumbers() {
+      const cards = wrapper.querySelectorAll(".passenger-box");
+      cards.forEach((card, idx) => {
+        const titleEl = card.querySelector(".passenger-title");
+        const oldText = titleEl.textContent;
+        const seatPart = oldText.includes("(Seat") ? oldText.slice(oldText.indexOf("(Seat")) : "";
+        titleEl.textContent = `Passenger ${idx + 1}${seatPart ? " " + seatPart : ""}`;
+      });
+    }
 
+    // Initial load
+    if (Array.isArray(savedSeats) && savedSeats.length > 0) {
+      savedSeats.forEach((seat) => createPassengerCard(seat));
+    } else {
+      createPassengerCard();
+    }
+
+    addPassengerBtn.addEventListener("click", () => createPassengerCard());
+
+    passengerForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const cards = wrapper.querySelectorAll(".passenger-box");
+      const passengersList = [];
+
+      cards.forEach((card, idx) => {
+        passengersList.push({
+          passengerNo: idx + 1,
+          name: card.querySelector(".p-name").value.trim(),
+          age: card.querySelector(".p-age").value.trim(),
+          gender: card.querySelector(".p-gender").value,
+          mobile: card.querySelector(".p-mobile").value.trim()
+        });
+      });
+
+      localStorage.setItem("passengerDetails", JSON.stringify(passengersList));
+      alert("Passenger details save ho gayi hain!");
+
+      // Agle page (jaise payment.html ya ticket page) par jaana ho toh yahan set karein:
+      // window.location.href = "payment.html";
+    });
+  </script>
 </body>
 </html>
