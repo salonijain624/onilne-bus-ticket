@@ -98,7 +98,7 @@ if (seatGrid) {
       return;
     }
 
-    window.location.href = "passanger.html";
+    window.location.href = "passenger.html";
   });
 }
 
