@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - BusBooking</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .payment-container {
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .payment-container h2 {
+            color: #0d47a1;
+        }
+
+        .payment-info {
+            background: #edf6ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .payment-amount {
+            font-size: 30px;
+            font-weight: bold;
+            color: #0866c6;
+            margin: 20px 0;
+        }
+
+        .qr-box {
+            display: inline-block;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .qr-box img {
+            width: 200px;
+            height: 200px;
+        }
+
+        .demo-note {
+            font-size: 14px;
+            color: #777;
+            margin: 15px 0;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 14px;
+            background: #0866c6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media(max-width:600px) {
+            .payment-container {
+                margin: 20px;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>BusBooking</h1>
+</header>
+
+<div class="payment-container">
+
+    <h2>Payment Details</h2>
+    <p>Review your booking before confirmation.</p>
+
+    <div class="payment-info">
+        <h3>Journey Details</h3>
+
+        <p><strong>From:</strong> <span id="fromCity">-</span></p>
+        <p><strong>To:</strong> <span id="toCity">-</span></p>
+        <p><strong>Date:</strong> <span id="journeyDate">-</span></p>
+        <p><strong>Seats:</strong> <span id="seatNumbers">-</span></p>
+        <p><strong>Passenger:</strong> <span id="passengerName">-</span></p>
+    </div>
+
+    <h3>Total Amount</h3>
+
+    <div class="payment-amount" id="totalAmount">₹0</div>
+
+    <div class="qr-box">
+        <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=BUSBOOKING-DEMO-PAYMENT"
+            alt="Demo QR Code">
+    </div>
+
+    <p class="demo-note">
+        This is a demonstration QR code.
+        No real payment is made.
+    </p>
+
+    <button class="confirm-btn" id="confirmBooking">
+        Confirm Demo Booking
+    </button>
+
+</div>
+
+<script>
+    const from = localStorage.getItem("busFrom") || "Not Available";
+    const to = localStorage.getItem("busTo") || "Not Available";
+    const date = localStorage.getItem("busDate") || "Not Available";
+    const seats = localStorage.getItem("busSeats") || "Not Available";
+    const fare = localStorage.getItem("busFare") || "0";
+
+    const passengerData = JSON.parse(
+        localStorage.getItem("passengerDetails") || "{}"
+    );
+
+    document.getElementById("fromCity").textContent = from;
+    document.getElementById("toCity").textContent = to;
+    document.getElementById("journeyDate").textContent = date;
+    document.getElementById("seatNumbers").textContent = seats;
+
+    document.getElementById("passengerName").textContent =
+        passengerData.name || "Not Available";
+
+    document.getElementById("totalAmount").textContent = "₹" + fare;
+
+    document.getElementById("confirmBooking")
+        .addEventListener("click", function() {
+
+        if (!passengerData.name || !passengerData.mobile) {
+            alert("Passenger details missing. Please enter details again.");
+            window.location.href = "passenger.html";
+            return;
+        }
+
+        localStorage.setItem("bookingStatus", "Confirmed");
+
+        localStorage.setItem(
+            "bookingNumber",
+            "BB" + Math.floor(100000 + Math.random() * 900000)
+        );
+
+        window.location.href = "receipt.html";
+    });
+</script>
+
+</body>
+</html>
