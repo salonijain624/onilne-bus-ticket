@@ -1,8 +1,11 @@
-// BUS BOOKING WEBSITE - JAVASCRIPT
+// BUS BOOKING WEBSITE - COMPLETE JAVASCRIPT
 
 const $ = (id) => document.getElementById(id);
 
-// Set today's date as the minimum journey date
+// ===============================
+// SET MINIMUM JOURNEY DATE
+// ===============================
+
 const dateInput = $("journeyDate");
 
 if (dateInput) {
@@ -14,7 +17,10 @@ if (dateInput) {
   dateInput.min = localDate;
 }
 
-// HOME PAGE: Search bus
+// ===============================
+// HOME PAGE - SEARCH BUS
+// ===============================
+
 const searchForm = $("searchForm");
 
 if (searchForm) {
@@ -30,21 +36,38 @@ if (searchForm) {
       return;
     }
 
+    if (!date) {
+      alert("Please select journey date.");
+      return;
+    }
+
     localStorage.setItem("busFrom", from);
     localStorage.setItem("busTo", to);
     localStorage.setItem("busDate", date);
+
+    // Clear old booking information
+    localStorage.removeItem("busSeats");
+    localStorage.removeItem("busFare");
+    localStorage.removeItem("passengerDetails");
+    localStorage.removeItem("bookingNumber");
+    localStorage.removeItem("bookingStatus");
+    localStorage.removeItem("paymentMethod");
 
     window.location.href = "booking.html";
   });
 }
 
-// BOOKING PAGE: Create seats
+// ===============================
+// BOOKING PAGE - SEAT SELECTION
+// ===============================
+
 const seatGrid = $("seatGrid");
 
 if (seatGrid) {
   const bookedSeats = [4, 8, 17, 22];
   const selectedSeats = new Set();
 
+  // Create 24 seats
   for (let number = 1; number <= 24; number++) {
     const seat = document.createElement("button");
 
@@ -68,14 +91,24 @@ if (seatGrid) {
 
         const total = selectedSeats.size * 650;
 
-        $("seatCount").textContent = selectedSeats.size;
-        $("totalPrice").textContent = "₹" + total;
+        if ($("seatCount")) {
+          $("seatCount").textContent = selectedSeats.size;
+        }
 
-        const seats = [...selectedSeats]
-          .sort((a, b) => a - b)
-          .join(",");
+        if ($("totalPrice")) {
+          $("totalPrice").textContent = "₹" + total;
+        }
 
-        localStorage.setItem("busSeats", seats);
+        const seatsArray = [...selectedSeats].sort((a, b) => a - b);
+        const seatsString = seatsArray.join(",");
+
+        // Save seats in both formats for compatibility
+        localStorage.setItem("busSeats", seatsString);
+        localStorage.setItem(
+          "selectedSeats",
+          JSON.stringify(seatsArray)
+        );
+
         localStorage.setItem("busFare", total);
       });
     }
@@ -83,27 +116,209 @@ if (seatGrid) {
     seatGrid.appendChild(seat);
   }
 
-  $("bookingFrom").textContent =
-    localStorage.getItem("busFrom") || "Ahmedabad";
+  // Display journey details
+  if ($("bookingFrom")) {
+    $("bookingFrom").textContent =
+      localStorage.getItem("busFrom") || "Ahmedabad";
+  }
 
-  $("bookingTo").textContent =
-    localStorage.getItem("busTo") || "Mumbai";
+  if ($("bookingTo")) {
+    $("bookingTo").textContent =
+      localStorage.getItem("busTo") || "Mumbai";
+  }
 
-  $("bookingDate").textContent =
-    localStorage.getItem("busDate") || "Not selected";
+  if ($("bookingDate")) {
+    $("bookingDate").textContent =
+      localStorage.getItem("busDate") || "Not selected";
+  }
 
-  $("continueBooking").addEventListener("click", function () {
-    if (selectedSeats.size === 0) {
-      alert("Please select at least one seat.");
+  // Continue to passenger page
+  const continueBooking = $("continueBooking");
+
+  if (continueBooking) {
+    continueBooking.addEventListener("click", function () {
+      if (selectedSeats.size === 0) {
+        alert("Please select at least one seat.");
+        return;
+      }
+
+      window.location.href = "passenger.html";
+    });
+  }
+}
+
+// ===============================
+// PASSENGER PAGE
+// ===============================
+
+const passengerForm = $("passengerForm");
+
+if (passengerForm) {
+  passengerForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const passengerCards = document.querySelectorAll(".passenger-box");
+    const passengers = [];
+
+    passengerCards.forEach((card, index) => {
+      const name = card.querySelector(".p-name");
+      const age = card.querySelector(".p-age");
+      const gender = card.querySelector(".p-gender");
+      const mobile = card.querySelector(".p-mobile");
+
+      passengers.push({
+        passengerNo: index + 1,
+        name: name ? name.value.trim() : "",
+        age: age ? age.value.trim() : "",
+        gender: gender ? gender.value : "",
+        mobile: mobile ? mobile.value.trim() : ""
+      });
+    });
+
+    if (passengers.length === 0) {
+      alert("Please enter passenger details.");
       return;
     }
 
-    // Go to Passenger Details page
-    window.location.href = "passenger.html";
+    localStorage.setItem(
+      "passengerDetails",
+      JSON.stringify(passengers)
+    );
+
+    alert("Passenger details saved successfully!");
+
+    // Next page: Booking Summary
+    window.location.href = "summary.html";
   });
 }
 
-// RECEIPT PAGE: Display booking details
+// ===============================
+// SUMMARY PAGE
+// ===============================
+
+if ($("summaryFrom")) {
+  $("summaryFrom").textContent =
+    localStorage.getItem("busFrom") || "-";
+
+  $("summaryTo").textContent =
+    localStorage.getItem("busTo") || "-";
+
+  $("summaryDate").textContent =
+    localStorage.getItem("busDate") || "-";
+
+  $("summarySeats").textContent =
+    localStorage.getItem("busSeats") || "-";
+
+  $("summaryFare").textContent =
+    "₹" + (localStorage.getItem("busFare") || "0");
+
+  const passengers = JSON.parse(
+    localStorage.getItem("passengerDetails") || "[]"
+  );
+
+  const passengerList = $("summaryPassengers");
+
+  if (passengerList) {
+    passengerList.innerHTML = "";
+
+    passengers.forEach((passenger) => {
+      const div = document.createElement("div");
+
+      div.innerHTML = `
+        <p><strong>Name:</strong> ${passenger.name}</p>
+        <p><strong>Age:</strong> ${passenger.age}</p>
+        <p><strong>Gender:</strong> ${passenger.gender}</p>
+        <p><strong>Mobile:</strong> ${passenger.mobile}</p>
+        <hr>
+      `;
+
+      passengerList.appendChild(div);
+    });
+  }
+
+  const summaryContinue = $("summaryContinue");
+
+  if (summaryContinue) {
+    summaryContinue.addEventListener("click", function () {
+      window.location.href = "payment.html";
+    });
+  }
+}
+
+// ===============================
+// PAYMENT PAGE
+// ===============================
+
+if ($("confirmBooking")) {
+  const from = localStorage.getItem("busFrom") || "-";
+  const to = localStorage.getItem("busTo") || "-";
+  const date = localStorage.getItem("busDate") || "-";
+  const seats = localStorage.getItem("busSeats") || "-";
+  const fare = localStorage.getItem("busFare") || "0";
+
+  const passengers = JSON.parse(
+    localStorage.getItem("passengerDetails") || "[]"
+  );
+
+  if ($("fromCity")) {
+    $("fromCity").textContent = from;
+  }
+
+  if ($("toCity")) {
+    $("toCity").textContent = to;
+  }
+
+  if ($("journeyDate")) {
+    $("journeyDate").textContent = date;
+  }
+
+  if ($("seatNumbers")) {
+    $("seatNumbers").textContent = seats;
+  }
+
+  if ($("passengerName")) {
+    $("passengerName").textContent =
+      passengers.length > 0 ? passengers[0].name : "Not Available";
+  }
+
+  if ($("totalAmount")) {
+    $("totalAmount").textContent = "₹" + fare;
+  }
+
+  $("confirmBooking").addEventListener("click", function () {
+    if (passengers.length === 0) {
+      alert("Passenger details missing. Please enter them again.");
+      window.location.href = "passenger.html";
+      return;
+    }
+
+    // Demo booking confirmation
+    localStorage.setItem("bookingStatus", "Confirmed");
+
+    if (!localStorage.getItem("bookingNumber")) {
+      localStorage.setItem(
+        "bookingNumber",
+        "BB" + Math.floor(100000 + Math.random() * 900000)
+      );
+    }
+
+    // Save selected demo payment method
+    const paymentMethod =
+      document.querySelector('input[name="paymentMethod"]:checked');
+
+    localStorage.setItem(
+      "paymentMethod",
+      paymentMethod ? paymentMethod.value : "Demo Payment"
+    );
+
+    window.location.href = "receipt.html";
+  });
+}
+
+// ===============================
+// RECEIPT PAGE
+// ===============================
+
 if ($("receiptFrom")) {
   $("receiptFrom").textContent =
     localStorage.getItem("busFrom") || "Ahmedabad";
@@ -120,30 +335,77 @@ if ($("receiptFrom")) {
   $("receiptFare").textContent =
     "₹" + (localStorage.getItem("busFare") || "0");
 
-  $("bookingNumber").textContent =
-    "BB" + Math.floor(100000 + Math.random() * 900000);
+  // Booking number
+  if ($("bookingNumber")) {
+    let bookingNumber = localStorage.getItem("bookingNumber");
+
+    if (!bookingNumber) {
+      bookingNumber =
+        "BB" + Math.floor(100000 + Math.random() * 900000);
+
+      localStorage.setItem("bookingNumber", bookingNumber);
+    }
+
+    $("bookingNumber").textContent = bookingNumber;
+  }
+
+  // Passenger information
+  const passengers = JSON.parse(
+    localStorage.getItem("passengerDetails") || "[]"
+  );
 
   const passengerName = $("passengerName");
 
-  if (passengerName) {
-    passengerName.value =
-      localStorage.getItem("passengerName") || "";
+  if (passengerName && passengers.length > 0) {
+    passengerName.value = passengers[0].name || "";
+  }
 
-    passengerName.addEventListener("input", function () {
-      localStorage.setItem("passengerName", this.value);
+  // Booking status
+  if ($("paymentStatus")) {
+    $("paymentStatus").textContent =
+      localStorage.getItem("bookingStatus") || "Pending";
+  }
+
+  // Payment method
+  if ($("receiptPaymentMethod")) {
+    $("receiptPaymentMethod").textContent =
+      localStorage.getItem("paymentMethod") || "Demo Payment";
+  }
+
+  // Display all passengers if receipt has a passenger list container
+  if ($("receiptPassengers")) {
+    $("receiptPassengers").innerHTML = "";
+
+    passengers.forEach((passenger) => {
+      const div = document.createElement("div");
+
+      div.innerHTML = `
+        <p><strong>Name:</strong> ${passenger.name}</p>
+        <p><strong>Age:</strong> ${passenger.age}</p>
+        <p><strong>Gender:</strong> ${passenger.gender}</p>
+        <p><strong>Mobile:</strong> ${passenger.mobile}</p>
+        <hr>
+      `;
+
+      $("receiptPassengers").appendChild(div);
     });
   }
 }
 
-// CONTACT PAGE: Demo contact form
+// ===============================
+// CONTACT PAGE - DEMO FORM
+// ===============================
+
 const contactForm = $("contactForm");
 
 if (contactForm) {
   contactForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    $("contactMessage").textContent =
-      "Thank you! Your demo message has been submitted.";
+    if ($("contactMessage")) {
+      $("contactMessage").textContent =
+        "Thank you! Your demo message has been submitted.";
+    }
 
     contactForm.reset();
   });
