@@ -2,8 +2,9 @@
 // ===============================
 // BUS BOOKING WEBSITE - SCRIPT
 // ===============================
-<!--
+
 // 1. HOME PAGE - SEARCH BUS
+<!--
 const searchForm = document.getElementById("searchForm");
 
 if (searchForm) {
