@@ -763,10 +763,55 @@ if (passengerForm) {
             JSON.stringify(passengerDetails)
         );
 
-        localStorage.setItem(
+        /*localStorage.setItem(
             "paymentMethod",
             selectedPayment.value
-        );
+        );*/
+// Get selected payment method
+const selectedPayment = document.querySelector(
+    'input[name="paymentMethod"]:checked'
+);
+
+const paymentMethod = selectedPayment
+    ? selectedPayment.value
+    : "Demo Payment";
+
+// Create a new booking record
+const newBooking = {
+    bookingNumber: "BB" + Math.floor(100000 + Math.random() * 900000),
+    from: localStorage.getItem("busFrom") || "",
+    to: localStorage.getItem("busTo") || "",
+    date: localStorage.getItem("busDate") || "",
+    seats: localStorage.getItem("busSeats") || "",
+    fare: localStorage.getItem("busFare") || "0",
+    passengers: passengerDetails,
+    paymentMethod: paymentMethod,
+    status: "Confirmed",
+    bookingDate: new Date().toLocaleString()
+};
+
+// Get old booking history
+const bookingHistory = JSON.parse(
+    localStorage.getItem("bookingHistory") || "[]"
+);
+
+// Add new booking at the beginning
+bookingHistory.unshift(newBooking);
+
+// Save all bookings
+localStorage.setItem(
+    "bookingHistory",
+    JSON.stringify(bookingHistory)
+);
+
+// Save current booking details for the ticket
+localStorage.setItem("bookingNumber", newBooking.bookingNumber);
+localStorage.setItem("paymentMethod", paymentMethod);
+localStorage.setItem("bookingStatus", "Confirmed");
+
+alert("Booking confirmed successfully!");
+
+window.location.href = "receipt.html";
 
 
         // Generate booking number
