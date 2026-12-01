@@ -1,3 +1,4 @@
+<!--
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -235,5 +236,235 @@
        window.location.href = "payment.html";
     });
   </script>
+</body>
+</html>
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Details & Payment - BusBooking</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .combined-wrap {
+            max-width: 900px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        .combined-card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 30px #173a5d09;
+        }
+
+        .combined-card h2 {
+            color: var(--navy);
+            margin-bottom: 16px;
+        }
+
+        .journey-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .journey-details p {
+            background: #edf6ff;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .passenger-box {
+            border: 1px solid var(--line);
+            background: #f8fbff;
+            border-radius: 10px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+
+        .passenger-box h3 {
+            color: var(--navy);
+            margin-bottom: 12px;
+        }
+
+        .passenger-box label {
+            display: block;
+            font-weight: 600;
+            margin: 10px 0 5px;
+        }
+
+        .payment-options {
+            display: grid;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 13px;
+        }
+
+        .payment-option input {
+            width: auto;
+        }
+
+        .amount {
+            color: var(--blue);
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: #edf6ff;
+            padding: 14px;
+            border-radius: 9px;
+            text-align: center;
+        }
+
+        .demo-note {
+            color: var(--muted);
+            font-size: .85rem;
+            margin-top: 12px;
+        }
+
+        @media(max-width:600px) {
+            .combined-wrap {
+                padding: 25px 14px;
+            }
+
+            .combined-card {
+                padding: 18px;
+            }
+
+            .journey-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="index.html" class="brand">BusBooking</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="routes.html">Routes</a>
+        <a href="booking.html">Book Bus</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+</header>
+
+<main class="combined-wrap">
+
+    <div class="page-title">
+        <h1>Complete Your Booking</h1>
+        <p>Enter passenger details and select a demo payment method.</p>
+    </div>
+
+    <form id="passengerForm">
+
+        <section class="combined-card">
+            <h2>1. Journey Details</h2>
+
+            <div class="journey-details">
+                <p><strong>From:</strong>
+                    <span id="combinedFrom">-</span>
+                </p>
+
+                <p><strong>To:</strong>
+                    <span id="combinedTo">-</span>
+                </p>
+
+                <p><strong>Date:</strong>
+                    <span id="combinedDate">-</span>
+                </p>
+
+                <p><strong>Seats:</strong>
+                    <span id="combinedSeats">-</span>
+                </p>
+            </div>
+        </section>
+
+        <section class="combined-card">
+            <h2>2. Passenger Details</h2>
+
+            <p class="note">
+                Enter details for each selected seat.
+            </p>
+
+            <div id="passengersWrapper"></div>
+
+            <button type="button"
+                class="btn btn-outline"
+                id="addPassengerBtn">
+                + Add Another Passenger
+            </button>
+        </section>
+
+        <section class="combined-card">
+            <h2>3. Payment</h2>
+
+            <p>Select a payment method for this demo booking.</p>
+
+            <div class="payment-options">
+
+                <label class="payment-option">
+                    <input type="radio"
+                        name="paymentMethod"
+                        value="UPI (Demo)"
+                        required>
+                    UPI (Demo)
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio"
+                        name="paymentMethod"
+                        value="Card (Demo)">
+                    Debit / Credit Card (Demo)
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio"
+                        name="paymentMethod"
+                        value="Pay at Boarding (Demo)">
+                    Pay at Boarding (Demo)
+                </label>
+
+            </div>
+
+            <h3>Total Amount</h3>
+
+            <div class="amount" id="combinedFare">₹0</div>
+
+            <p class="demo-note">
+                This is a demonstration only.
+                No real payment or transaction will happen.
+            </p>
+        </section>
+
+        <button type="submit" class="btn full">
+            Confirm Demo Booking
+        </button>
+
+    </form>
+
+</main>
+
+<footer>
+    <p>© 2026 BusBooking. All rights reserved.</p>
+</footer>
+
+<script src="script.js"></script>
+
 </body>
 </html>
