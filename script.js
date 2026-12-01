@@ -1,7 +1,8 @@
+
 // ===============================
 // BUS BOOKING WEBSITE - SCRIPT
 // ===============================
-
+<!--
 // 1. HOME PAGE - SEARCH BUS
 const searchForm = document.getElementById("searchForm");
 
@@ -430,6 +431,485 @@ if (contactForm) {
 
         if (message) {
             alert("Thank you! Your message has been submitted.");
+            contactForm.reset();
+        }
+    });
+}-->
+// ===============================
+// BUS BOOKING WEBSITE - SCRIPT
+// ===============================
+
+
+// 1. HOME PAGE - SEARCH BUS
+
+const searchForm = document.getElementById("searchForm");
+
+if (searchForm) {
+    searchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const from = document.getElementById("fromCity").value;
+        const to = document.getElementById("toCity").value;
+        const date = document.getElementById("journeyDate").value;
+
+        if (from === to) {
+            alert("Source and destination cannot be same!");
+            return;
+        }
+
+        localStorage.setItem("busFrom", from);
+        localStorage.setItem("busTo", to);
+        localStorage.setItem("busDate", date);
+
+        // Clear previous booking details
+        localStorage.removeItem("busSeats");
+        localStorage.removeItem("selectedSeats");
+        localStorage.removeItem("busFare");
+        localStorage.removeItem("passengerDetails");
+        localStorage.removeItem("bookingNumber");
+        localStorage.removeItem("bookingStatus");
+        localStorage.removeItem("paymentMethod");
+
+        window.location.href = "booking.html";
+    });
+}
+
+
+// ===============================
+// 2. BOOKING PAGE - SEAT SELECTION
+// ===============================
+
+const seatGrid = document.getElementById("seatGrid");
+
+if (seatGrid) {
+
+    const bookedSeats = [4, 8, 17, 22];
+    const selectedSeats = new Set();
+
+    for (let i = 1; i <= 24; i++) {
+
+        const seat = document.createElement("button");
+
+        seat.className = "seat";
+        seat.textContent = i;
+        seat.type = "button";
+
+        if (bookedSeats.includes(i)) {
+            seat.classList.add("booked");
+            seat.disabled = true;
+        }
+
+        seat.addEventListener("click", function () {
+
+            if (bookedSeats.includes(i)) return;
+
+            if (selectedSeats.has(i)) {
+                selectedSeats.delete(i);
+                seat.classList.remove("selected");
+            } else {
+                selectedSeats.add(i);
+                seat.classList.add("selected");
+            }
+
+            updateSeatDetails();
+        });
+
+        seatGrid.appendChild(seat);
+    }
+
+    function updateSeatDetails() {
+
+        const seats = Array.from(selectedSeats);
+
+        localStorage.setItem("busSeats", seats.join(","));
+        localStorage.setItem("selectedSeats", JSON.stringify(seats));
+
+        const seatCount = document.getElementById("seatCount");
+        const totalPrice = document.getElementById("totalPrice");
+
+        if (seatCount) {
+            seatCount.textContent = seats.length;
+        }
+
+        const fare = seats.length * 500;
+
+        if (totalPrice) {
+            totalPrice.textContent = fare;
+        }
+
+        localStorage.setItem("busFare", fare);
+    }
+
+    const continueBooking =
+        document.getElementById("continueBooking");
+
+    if (continueBooking) {
+
+        continueBooking.addEventListener("click", function () {
+
+            if (selectedSeats.size === 0) {
+                alert("Please select at least one seat!");
+                return;
+            }
+
+            window.location.href = "passenger.html";
+        });
+    }
+}
+
+
+// ===============================
+// 3. PASSENGER DETAILS + PAYMENT
+// ===============================
+
+const passengerForm = document.getElementById("passengerForm");
+
+if (passengerForm) {
+
+    const passengersWrapper =
+        document.getElementById("passengersWrapper");
+
+    const addPassengerBtn =
+        document.getElementById("addPassengerBtn");
+
+    // Get selected seats
+    let seats = JSON.parse(
+        localStorage.getItem("selectedSeats") || "[]"
+    );
+
+    // Fallback if selectedSeats is unavailable
+    if (!seats.length) {
+
+        const savedSeats =
+            localStorage.getItem("busSeats") || "";
+
+        seats = savedSeats
+            .split(",")
+            .filter(Boolean);
+    }
+
+    // Display journey details
+    const from = localStorage.getItem("busFrom") || "-";
+    const to = localStorage.getItem("busTo") || "-";
+    const date = localStorage.getItem("busDate") || "-";
+    const fare = Number(localStorage.getItem("busFare") || 0);
+
+    const setText = (id, value) => {
+
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value;
+        }
+    };
+
+    setText("combinedFrom", from);
+    setText("combinedTo", to);
+    setText("combinedDate", date);
+    setText("combinedSeats", seats.join(", ") || "Not selected");
+    setText("combinedFare", "₹" + fare);
+
+
+    // Create passenger cards
+    function createPassengerCard(number, seat) {
+
+        const box = document.createElement("div");
+
+        box.className = "passenger-box";
+
+        box.innerHTML = `
+            <h3>Passenger ${number} - Seat ${seat}</h3>
+
+            <label>Full Name</label>
+            <input type="text"
+                   class="p-name"
+                   placeholder="Enter full name"
+                   required>
+
+            <label>Age</label>
+            <input type="number"
+                   class="p-age"
+                   placeholder="Enter age"
+                   min="1"
+                   max="100"
+                   required>
+
+            <label>Gender</label>
+            <select class="p-gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Mobile Number</label>
+            <input type="tel"
+                   class="p-mobile"
+                   placeholder="10 digit mobile number"
+                   pattern="[0-9]{10}"
+                   maxlength="10"
+                   required>
+        `;
+
+        passengersWrapper.appendChild(box);
+    }
+
+
+    // Create passenger cards according to selected seats
+    if (passengersWrapper) {
+
+        passengersWrapper.innerHTML = "";
+
+        if (seats.length > 0) {
+
+            seats.forEach((seat, index) => {
+                createPassengerCard(index + 1, seat);
+            });
+
+        } else {
+
+            createPassengerCard(1, "N/A");
+        }
+    }
+
+
+    // Add another passenger
+    if (addPassengerBtn) {
+
+        addPassengerBtn.addEventListener("click", function () {
+
+            const nextNumber =
+                passengersWrapper.children.length + 1;
+
+            createPassengerCard(nextNumber, "Extra");
+        });
+    }
+
+
+    // Confirm passenger details and demo payment
+    passengerForm.addEventListener("submit", function (e) {
+
+        e.preventDefault();
+
+        const boxes =
+            document.querySelectorAll(".passenger-box");
+
+        const passengerDetails = [];
+
+        for (let i = 0; i < boxes.length; i++) {
+
+            const name = boxes[i]
+                .querySelector(".p-name").value.trim();
+
+            const age = boxes[i]
+                .querySelector(".p-age").value;
+
+            const gender = boxes[i]
+                .querySelector(".p-gender").value;
+
+            const mobile = boxes[i]
+                .querySelector(".p-mobile").value.trim();
+
+
+            // Validate passenger information
+            if (!name || !age || !gender || !mobile) {
+
+                alert("Please fill all passenger details!");
+                return;
+            }
+
+            if (Number(age) < 1 || Number(age) > 100) {
+
+                alert("Please enter a valid age!");
+                return;
+            }
+
+            if (!/^[0-9]{10}$/.test(mobile)) {
+
+                alert("Please enter a valid 10 digit mobile number!");
+                return;
+            }
+
+
+            passengerDetails.push({
+
+                passengerNo: i + 1,
+                name: name,
+                age: age,
+                gender: gender,
+                mobile: mobile
+
+            });
+        }
+
+
+        // Check payment method
+        const selectedPayment = document.querySelector(
+            'input[name="paymentMethod"]:checked'
+        );
+
+        if (!selectedPayment) {
+
+            alert("Please select a payment method!");
+            return;
+        }
+
+
+        // Save passenger and payment information
+        localStorage.setItem(
+            "passengerDetails",
+            JSON.stringify(passengerDetails)
+        );
+
+        localStorage.setItem(
+            "paymentMethod",
+            selectedPayment.value
+        );
+
+
+        // Generate booking number
+        const bookingNumber =
+            "BB" + Math.floor(100000 + Math.random() * 900000);
+
+        localStorage.setItem("bookingNumber", bookingNumber);
+
+        // Demo booking confirmation
+        localStorage.setItem("bookingStatus", "Confirmed");
+
+
+        alert("Demo booking confirmed successfully!");
+
+        // Go directly to receipt page
+        window.location.href = "receipt.html";
+
+    });
+}
+
+
+// ===============================
+// 4. RECEIPT PAGE
+// ===============================
+
+const receiptFrom =
+    document.getElementById("receiptFrom");
+
+if (receiptFrom) {
+
+    // Display receipt information
+    const setText = (id, value) => {
+
+        const element = document.getElementById(id);
+
+        if (element) {
+
+            // Support both input and normal elements
+            if ("value" in element) {
+                element.value = value;
+            } else {
+                element.textContent = value;
+            }
+        }
+    };
+
+
+    setText(
+        "receiptFrom",
+        localStorage.getItem("busFrom") || ""
+    );
+
+    setText(
+        "receiptTo",
+        localStorage.getItem("busTo") || ""
+    );
+
+    setText(
+        "receiptDate",
+        localStorage.getItem("busDate") || ""
+    );
+
+    setText(
+        "receiptSeats",
+        localStorage.getItem("busSeats") || ""
+    );
+
+    setText(
+        "receiptFare",
+        "₹" + (localStorage.getItem("busFare") || "0")
+    );
+
+    setText(
+        "bookingNumber",
+        localStorage.getItem("bookingNumber") || "Not Available"
+    );
+
+    setText(
+        "paymentStatus",
+        localStorage.getItem("bookingStatus") || "Pending"
+    );
+
+    setText(
+        "receiptPaymentMethod",
+        localStorage.getItem("paymentMethod") || "Not Selected"
+    );
+
+
+    // Get passenger details
+    const passengers = JSON.parse(
+        localStorage.getItem("passengerDetails") || "[]"
+    );
+
+
+    // Display first passenger name
+    if (passengers.length > 0) {
+
+        setText("passengerName", passengers[0].name);
+    }
+
+
+    // Display all passenger details
+    const receiptPassengers =
+        document.getElementById("receiptPassengers");
+
+    if (receiptPassengers) {
+
+        receiptPassengers.innerHTML = "";
+
+        passengers.forEach(function (p) {
+
+            const item = document.createElement("p");
+
+            item.textContent =
+                p.name +
+                " | Age: " + p.age +
+                " | Gender: " + p.gender +
+                " | Mobile: " + p.mobile;
+
+            receiptPassengers.appendChild(item);
+        });
+    }
+}
+
+
+// ===============================
+// 5. CONTACT PAGE
+// ===============================
+
+const contactForm =
+    document.getElementById("contactForm");
+
+if (contactForm) {
+
+    contactForm.addEventListener("submit", function (e) {
+
+        e.preventDefault();
+
+        const message =
+            document.getElementById("contactMessage");
+
+        if (message) {
+
+            alert("Thank you! Your message has been submitted.");
+
             contactForm.reset();
         }
     });
