@@ -768,6 +768,7 @@ if (passengerForm) {
             selectedPayment.value
         );*/
 // Get selected payment method
+/*
 const selectedPayment = document.querySelector(
     'input[name="paymentMethod"]:checked'
 );
@@ -830,7 +831,7 @@ window.location.href = "receipt.html";
         window.location.href = "receipt.html";
 
     });
-}
+}*/
 
 
 // ===============================
