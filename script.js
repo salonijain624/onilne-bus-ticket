@@ -937,7 +937,7 @@ if (receiptFrom) {
 // ==================================
 // DISPLAY ALL BOOKING HISTORY
 // ==================================
-
+/*
 const bookingHistoryList =
     document.getElementById("bookingHistoryList");
 
@@ -1000,12 +1000,12 @@ if (bookingHistoryList) {
     }
 }
 }
-
+*/
 
 // ===============================
 // 5. CONTACT PAGE
 // ===============================
-
+/*
 const contactForm =
     document.getElementById("contactForm");
 
@@ -1025,7 +1025,8 @@ if (contactForm) {
             contactForm.reset();
         }
     });
-}*/
+}
+*/
 // ==========================================
 // BUS BOOKING WEBSITE - COMPLETE SCRIPT
 // ==========================================
