@@ -914,7 +914,7 @@ if (receiptFrom) {
 
 
     // Display all passenger details
-    const receiptPassengers =
+    /*const receiptPassengers =
         document.getElementById("receiptPassengers");
 
     if (receiptPassengers) {
@@ -933,7 +933,72 @@ if (receiptFrom) {
 
             receiptPassengers.appendChild(item);
         });
+    }*/
+// ==================================
+// DISPLAY ALL BOOKING HISTORY
+// ==================================
+
+const bookingHistoryList =
+    document.getElementById("bookingHistoryList");
+
+if (bookingHistoryList) {
+
+    const bookingHistory = JSON.parse(
+        localStorage.getItem("bookingHistory") || "[]"
+    );
+
+    bookingHistoryList.innerHTML = "";
+
+    if (bookingHistory.length === 0) {
+        bookingHistoryList.textContent =
+            "No booking history available yet.";
+    } else {
+
+        bookingHistory.forEach(function (booking) {
+
+            const card = document.createElement("div");
+            card.className = "history-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent =
+                "Booking No: " + booking.bookingNumber;
+
+            card.appendChild(heading);
+
+            const details = [
+                "From: " + booking.from,
+                "To: " + booking.to,
+                "Journey Date: " + booking.date,
+                "Seats: " + booking.seats,
+                "Total Fare: ₹" + booking.fare,
+                "Payment: " + booking.paymentMethod,
+                "Status: " + booking.status,
+                "Booking Date: " + booking.bookingDate
+            ];
+
+            details.forEach(function (detail) {
+                const p = document.createElement("p");
+                p.textContent = detail;
+                card.appendChild(p);
+            });
+
+            if (booking.passengers) {
+                booking.passengers.forEach(function (passenger) {
+                    const p = document.createElement("p");
+
+                    p.textContent =
+                        "Passenger: " + passenger.name +
+                        " | Age: " + passenger.age +
+                        " | Gender: " + passenger.gender;
+
+                    card.appendChild(p);
+                });
+            }
+
+            bookingHistoryList.appendChild(card);
+        });
     }
+}
 }
 
 
