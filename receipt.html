@@ -1,3 +1,4 @@
+<!--
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -100,4 +101,152 @@
 <footer>© 2026 BusBooking | Student Project</footer>
 <script src="script.js"></script>
 </body>
-</html>s
+</html>
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ticket Receipt - BusBooking</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.booking-history {
+    margin-top: 30px;
+}
+
+.history-card {
+    background: #fff;
+    border: 1px solid #dce5ef;
+    border-left: 5px solid #2878c7;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 15px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.history-card h3 {
+    margin-top: 0;
+    color: #2468a5;
+}
+
+.history-card p {
+    margin: 8px 0;
+}
+
+.no-bookings {
+    padding: 18px;
+    background: #f3f7fb;
+    border-radius: 8px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <a class="brand" href="index.html">🚌 BusBooking</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="routes.html">Routes</a>
+    <a href="booking.html">Booking</a>
+    <a href="contact.html">Contact</a>
+    <a href="receipt.html">Receipt</a>
+    <a href="passenger.html">Passenger</a>
+  </nav>
+</header>
+
+<main class="page-wrap receipt-wrap">
+
+  <div class="success-banner">
+    <span class="checkmark">✓</span>
+    <div>
+      <h2>Booking Successful!</h2>
+      <p>Your sample ticket has been created.</p>
+    </div>
+  </div>
+
+  <section class="ticket">
+    <div class="ticket-heading">
+      <div>
+        <span class="eyebrow">BUSBOOKING E-TICKET</span>
+        <h1>Bus Ticket</h1>
+      </div>
+      <span class="ticket-status">CONFIRMED</span>
+    </div>
+
+    <div class="ticket-columns">
+      <section>
+        <h3>Journey Details</h3>
+        <div class="detail-row">
+          <span>From</span><strong id="receiptFrom">Ahmedabad</strong>
+        </div>
+        <div class="detail-row">
+          <span>To</span><strong id="receiptTo">Mumbai</strong>
+        </div>
+        <div class="detail-row">
+          <span>Date</span><strong id="receiptDate">Not selected</strong>
+        </div>
+        <div class="detail-row">
+          <span>Departure</span><strong>07:00 AM</strong>
+        </div>
+        <div class="detail-row">
+          <span>Arrival</span><strong>01:30 PM</strong>
+        </div>
+        <div class="detail-row">
+          <span>Bus Type</span><strong>AC Sleeper</strong>
+        </div>
+        <div class="detail-row">
+          <span>Booking No.</span><strong id="bookingNumber">BB123456</strong>
+        </div>
+      </section>
+
+      <section>
+        <h3>Passenger Details</h3>
+        <label class="receipt-label">Passenger Name
+          <input id="passengerName" placeholder="Enter passenger name">
+        </label>
+
+        <div class="detail-row">
+          <span>Seat No.</span><strong id="receiptSeats">Not selected</strong>
+        </div>
+
+        <div class="fare-box">
+          <span>Total Fare</span>
+          <strong id="receiptFare">₹0</strong>
+        </div>
+
+        <div class="barcode"></div>
+      </section>
+    </div>
+
+    <p class="note">
+      This is a sample ticket for a college project, not a real travel ticket.
+    </p>
+
+    <div class="ticket-actions">
+      <button class="btn" onclick="window.print()">Print Ticket</button>
+      <a class="btn btn-outline" href="index.html">Back to Home</a>
+    </div>
+  </section>
+
+  <!-- ALL BOOKING HISTORY -->
+  <section class="booking-history">
+    <h2>📋 All My Bookings</h2>
+    <p>Previous and current booking records are shown below.</p>
+
+    <div id="bookingHistoryList">
+      <p class="no-bookings">No booking history available yet.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>© 2026 BusBooking | Student Project</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
