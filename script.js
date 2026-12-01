@@ -836,7 +836,7 @@ window.location.href = "receipt.html";
 // ===============================
 // 4. RECEIPT PAGE
 // ===============================
-
+/*
 const receiptFrom =
     document.getElementById("receiptFrom");
 
@@ -911,7 +911,7 @@ if (receiptFrom) {
 
         setText("passengerName", passengers[0].name);
     }
-
+*/
 
     // Display all passenger details
     /*const receiptPassengers =
